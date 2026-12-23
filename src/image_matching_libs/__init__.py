@@ -14,3 +14,6 @@ from .tone_mapper          import ToneMapper
 from .sequence_aligner     import SequenceAligner
 from .average_blender      import AverageBlender
 from .output               import save_image, show_image
+from .transient_filter     import TransientFilter
+from .star_trails          import StarTrails
+from .night_sky_stacker    import NightSkyStacker

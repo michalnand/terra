@@ -1,6 +1,7 @@
 import cv2
 import numpy
 import os
+import re
 
 class ImagesLoader:
 
@@ -14,12 +15,15 @@ class ImagesLoader:
         Sony ARW raw files are supported too, rawpy package is required (pip install rawpy).
         If a folder contains both raw and jpg with the same name, only raw is used.
 
+        Raw images are sorted by capture time, the others by name, where numbers are
+        compared as numbers : photo (2) is before photo (10).
+
         lazy : images are not kept in memory, every access loads the image from disk.
                For long sequences, where images are processed one by one.
     """
 
     IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png'}
-    RAW_EXTENSIONS   = {'.arw'}
+    RAW_EXTENSIONS   = {'.arw', '.cr2', '.nef'}
 
     def __init__(self, root_path, resize_factor = None, lazy = False):
 
@@ -28,9 +32,14 @@ class ImagesLoader:
         self.images = []
 
         images_path = self._find_images(root_path)
-        images_path.sort()
+        if len(images_path) == 0:
+            raise ValueError("no images found in " + str(root_path))
+
+        images_path = self._sort(images_path)
 
         self.images_path = images_path
+
+        self.images_range_name = self._get_image_range(self.images_path)
 
         if lazy:
             print("found ", len(images_path), " images")
@@ -41,7 +50,7 @@ class ImagesLoader:
         for n in range(len(images_path)):
             self.images.append(self._load_item(n))
 
-        self.images_range_name = self._get_image_range(self.images_path)
+        
 
     def _load_item(self, idx):
         name = self.images_path[idx]
@@ -50,13 +59,10 @@ class ImagesLoader:
 
         return {"idx" : idx, "file_name" : name, "width" : im.shape[2], "height" : im.shape[1], "data" : im}
 
-
-    
     def _get_image_range(self, files):
         first = os.path.splitext(os.path.basename(files[0]))[0]
         last = os.path.splitext(os.path.basename(files[-1]))[0]
         return f"{first}_{last}"
-
 
     def _find_images(self, root_path):
         image_paths = []
@@ -78,6 +84,39 @@ class ImagesLoader:
             path for path in image_paths
             if self._is_raw(path) or os.path.splitext(path)[0] not in raw_names
         ]
+
+    def _sort(self, paths):
+        """by capture time if it is known for all images, otherwise by name"""
+
+        # "photo (10)" -> ["photo (", 10, ")"]
+        def name_key(path):
+            return [int(part) if part.isdigit() else part.lower() for part in re.split(r"(\d+)", path)]
+
+        paths = sorted(paths, key=name_key)
+        times = [self._capture_time(path) for path in paths]
+
+        if any(time is None for time in times):
+            print("images sorted by name")
+            return paths
+
+        # resolution is one second, order by name is kept for photos in the same second
+        print("images sorted by capture time ", min(times), " - ", max(times))
+        order = sorted(range(len(paths)), key=lambda n: times[n])
+        return [paths[n] for n in order]
+
+    def _capture_time(self, file_name):
+        """None if it is not known"""
+        if not self._is_raw(file_name):
+            return None
+
+        import rawpy
+
+        # only the header is read here, it is fast
+        with rawpy.imread(file_name) as raw:
+            time = getattr(getattr(raw, "other", None), "timestamp", None)
+
+        # missing time is stored as zero, which is year 1970
+        return time if time is not None and time.year > 1980 else None
 
     def _is_raw(self, file_name):
         return os.path.splitext(file_name)[1].lower() in self.RAW_EXTENSIONS
