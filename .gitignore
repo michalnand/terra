@@ -2,6 +2,9 @@
 __pycache__/
 *.py[codz]
 *$py.class
+*.py[cod]
+.venv/
+venv/
 
 # C extensions
 *.so
@@ -235,3 +238,4 @@ testing_images/*
 ._*
 .Spotlight-V100
 .Trashes
+

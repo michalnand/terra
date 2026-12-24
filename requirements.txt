@@ -1,0 +1,7 @@
+numpy
+networkx
+opencv-python-headless
+PySide6
+scipy
+Pillow
+rawpy
