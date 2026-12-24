@@ -1,6 +1,6 @@
 numpy
 networkx
-opencv-python-headless
+opencv-python
 PySide6
 scipy
 Pillow
