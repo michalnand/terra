@@ -5,3 +5,4 @@ PySide6
 scipy
 Pillow
 rawpy
+pyinstaller

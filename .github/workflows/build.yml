@@ -47,6 +47,9 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
+      - name: Verify PyInstaller
+        run: python -m PyInstaller --version
+
       - name: Build application
         run: |
           python -m PyInstaller \
@@ -87,3 +90,43 @@ jobs:
             dist/*.tar.gz
           if-no-files-found: error
           retention-days: 14
+
+
+
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: github.event_name == 'release'
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download macOS build
+        uses: actions/download-artifact@v4
+        with:
+          name: PhotoStacker-macOS
+          path: release-assets
+
+      - name: Download Windows build
+        uses: actions/download-artifact@v4
+        with:
+          name: PhotoStacker-Windows
+          path: release-assets
+
+      - name: Download Ubuntu build
+        uses: actions/download-artifact@v4
+        with:
+          name: PhotoStacker-Ubuntu
+          path: release-assets
+
+      - name: Publish release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release-assets/PhotoStacker-macOS.zip
+            release-assets/PhotoStacker-Windows.zip
+            release-assets/PhotoStacker-Ubuntu.tar.gz
