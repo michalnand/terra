@@ -51,40 +51,35 @@ jobs:
         run: python -m PyInstaller --version
 
       - name: Build application
-        run: |
-          python -m PyInstaller \
-            --noconfirm \
-            --clean \
-            --windowed \
-            --onedir \
-            --name PhotoStacker \
-            src/main.py
+        run: python -m PyInstaller --noconfirm --clean --windowed --onedir --name Terra src/main.py
 
+      
+      
       - name: Package macOS
         if: runner.os == 'macOS'
         run: |
           ditto -c -k --sequesterRsrc \
-            dist/PhotoStacker.app \
-            dist/PhotoStacker-macOS.zip
+            dist/Terra.app \
+            dist/Terra-macOS.zip
 
       - name: Package Windows
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           Compress-Archive `
-            -Path dist/PhotoStacker `
-            -DestinationPath dist/PhotoStacker-Windows.zip
+            -Path dist/Terra `
+            -DestinationPath dist/Terra-Windows.zip
 
       - name: Package Ubuntu
         if: runner.os == 'Linux'
         run: |
-          tar -czf dist/PhotoStacker-Ubuntu.tar.gz \
-            -C dist PhotoStacker
+          tar -czf dist/Terra-Ubuntu.tar.gz \
+            -C dist Terra
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PhotoStacker-${{ matrix.platform }}
+          name: Terra-${{ matrix.platform }}
           path: |
             dist/*.zip
             dist/*.tar.gz
@@ -108,25 +103,25 @@ jobs:
       - name: Download macOS build
         uses: actions/download-artifact@v4
         with:
-          name: PhotoStacker-macOS
+          name: Terra-macOS
           path: release-assets
 
       - name: Download Windows build
         uses: actions/download-artifact@v4
         with:
-          name: PhotoStacker-Windows
+          name: Terra-Windows
           path: release-assets
 
       - name: Download Ubuntu build
         uses: actions/download-artifact@v4
         with:
-          name: PhotoStacker-Ubuntu
+          name: Terra-Ubuntu
           path: release-assets
 
       - name: Publish release assets
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            release-assets/PhotoStacker-macOS.zip
-            release-assets/PhotoStacker-Windows.zip
-            release-assets/PhotoStacker-Ubuntu.tar.gz
+            release-assets/Terra-macOS.zip
+            release-assets/Terra-Windows.zip
+            release-assets/Terra-Ubuntu.tar.gz
