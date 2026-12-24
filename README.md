@@ -5,6 +5,9 @@
 - HDR panorama stitching - **without tripod**
 - ND blending - **no filter needed**
 
+- Nigh landscape photos stacking - **no star tracker needed**
+- Star trails
+
 # panorama 
 
 location : High Tatras, Slovakia
